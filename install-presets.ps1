@@ -52,4 +52,4 @@ foreach ($name in $Presets) {
     Write-Host "installed: $name -> $dst"
 }
 
-Write-Host 'Done. Restart dsh, create a NEW session, and select "Anchored Warmup Replay (opencode + V4 Pro)".'
+Write-Host 'Done. Restart dsh, create a NEW session, and select "DSH 极简兼容预设（Windows）".'

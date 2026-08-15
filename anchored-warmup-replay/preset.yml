@@ -1,3 +1,3 @@
-name: Anchored Warmup Replay (opencode + V4 Pro)
-description: First round replays a pre-recorded Minimal warmup COT with zero model call and a stable anchor (the OpenCode adaptation), then Anchored Standard's Minimal-pair bootstrap with suppressed context injections, epoch-aware promotion to a minimal resident set, and on-demand tool discovery via dev_tool_search and skill_search. Windows uses Git Bash as bash plus pwsh.
+name: DSH 极简兼容预设（Windows）
+description: 基于官方 Minimal 模式与 xiaobright/dsh-anchored-standard（风神插件）的 Windows 端预设，参考 warmup-replay 机制，适配 OpenCode 与 DeepSeek V4 Pro。
 order: 5

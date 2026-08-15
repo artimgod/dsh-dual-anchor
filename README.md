@@ -1,21 +1,20 @@
-# Anchored Warmup Replay（锚定热身预设）
+# DSH 极简兼容预设（Windows）
 
-> 一个同时适配 **DeepSeek V4 Pro（官方接口）** 与 **OpenCode（opencode-go）** 的 DeepSeek Harness（dsh）agent preset，并原生适配 **Windows**（Git Bash + pwsh）。
+> 基于 DeepSeek Harness 官方 Minimal 模式与 [xiaobright/dsh-anchored-standard](https://github.com/xiaobright/dsh-anchored-standard)（风神插件）的 Windows 端预设，参考 [0liveiraaa/myDshPresets](https://github.com/0liveiraaa/myDshPresets) 的 warmup-replay 机制，补充 OpenCode 与 DeepSeek V4 Pro 的适配。
 
-本预设融合了两个社区项目，各取所长：
+本项目主要保留三部分内容：
 
-- [xiaobright/dsh-anchored-standard](https://github.com/xiaobright/dsh-anchored-standard) — Minimal 对齐的引导阶段、epoch 感知的晋升机制、常驻工具集、指令文件提示、Windows 壳适配（Project2 实测 V4 Pro 98/99）
-- [0liveiraaa/myDshPresets](https://github.com/0liveiraaa/myDshPresets)（warmupbetter-replay）— 针对 OpenCode 的首轮重放热身机制
+- Minimal 模式的首轮工具目录与系统提示处理；
+- 风神插件中的工具锚定、阶段晋升和按需解锁机制；
+- warmup-replay 的首轮重放，以及 Windows 下的 Git Bash / pwsh 适配。
 
 ## 为什么需要它
 
-DeepSeek V4 Pro 对 API 可见的工具目录高度敏感：官方 Minimal 预设的「bash + str_replace_editor」工具对能把轨迹锚定在 "we" 风格（实测 98/99 分），而 Standard 系工具目录会滑回 standard-like 轨迹。但永久留在 Minimal 会失去 Standard 的完整工具。
+本预设沿用风神插件对 Minimal 工具目录和首轮上下文的处理方式，避免会话开始时直接加载完整 Standard 工具和上下文。同时参考 warmup-replay，在 OpenCode 场景中使用预录制的首轮热身，减少首轮模型调用差异。
 
-另外，OpenCode 端点与官方端点的适配器默认参数不同，且首轮模型调用会消耗 OpenCode Go 配额。
+主要行为：
 
-本预设的做法：
-
-1. **首轮零成本锚定（OpenCode 适配）**：会话第一轮不调用真实模型，而是重放 `replay.json` 中预录制的 Minimal 热身 COT + 回复。首个请求的 header 只携带 Minimal 固定 system prompt 和 Minimal 的精确两个工具（bash + str_replace_editor），不产生任何 provider I/O，锚定结果每次运行完全一致。重放文件缺失或损坏时，同一轮热身自动退回真实模型（fail-soft）。
+1. **首轮热身重放（OpenCode 适配）**：会话第一轮默认重放 `replay.json` 中预录制的 Minimal 热身 COT + 回复。首个请求只携带 Minimal 的两个工具（bash + str_replace_editor），重放文件缺失或损坏时自动退回真实模型。
 2. **第二轮起进入锚定标准模式（V4 Pro 适配）**：用户的真实输入以**常驻最小工具集**运行——bootstrap 工具对 + 三个发现工具（dev_tool_search / skill_search / skill_load）+ 模型通过 dev_tool_search 显式解锁的工具。重型 Standard 工具一次 dev_tool_search 即可解锁，不会用 25 个工具的目录倾倒把轨迹拉回 standard-like 行为。
 3. **上下文隔离**：首请求剥离自动注入的 AGENTS.md/CLAUDE.md 摘要与技能目录；晋升后注入一次「指令文件存在，动手前先读」的短提示（instruction-hint），而不是每轮倾倒全文。
 4. **压缩安全**：compaction 之后会话回到受控阶段（bootstrap 工具对 + compactionTools），直到边界之后出现新的持久化晋升信号（epoch 感知，续接会话依然有效）。
@@ -70,8 +69,8 @@ compaction 之后：回到受控阶段（bootstrap 对 + compactionTools），
 ### Windows（PowerShell）
 
 ```powershell
-git clone https://github.com/<你的用户名>/dsh-anchored-warmup.git
-cd dsh-anchored-warmup
+git clone https://github.com/artimgod/dsh-dual-anchor.git
+cd dsh-dual-anchor
 .\install-presets.ps1                # 安装到 %USERPROFILE%\.dsh\.agent-presets\
 .\install-presets.ps1 -Update        # 已装过：先备份再覆盖刷新
 .\install-presets.ps1 -DshHome D:\other-dsh-home   # 自定义 DSH home
@@ -89,7 +88,7 @@ cp -R anchored-warmup-replay "$dsh_home/.agent-presets/"
 
 1. **完全重启** dsh（重新启动 DSH Desktop 或重启 `dsh web`）。
 2. **新建一个空白会话**（不要在半路会话上切换预设）。
-3. 在预设选择器中选择 **Anchored Warmup Replay (opencode + V4 Pro)**。
+3. 在预设选择器中选择 **DSH 极简兼容预设（Windows）**。
 4. 正常输入第一条消息——第一轮是热身轮，真实任务从第二轮开始执行。
 
 ## 验证
